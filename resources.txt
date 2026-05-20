@@ -1,0 +1,17 @@
+https://dexie.space/docs
+dexie is an aggregator for Chia offers, which enable true peer-to-peer trading.
+
+https://chialisp.com/offers/
+Offers are a way to enable peer-to-peer asset exchange on the Chia blockchain.
+
+https://dexie.space/api
+Integrate dexie offers into trading bots, wallets or other applications.
+
+https://dexie.space/api/prices
+Quickly query market prices or the price history of assets on dexie.
+
+https://dexie.space/assets
+An overview of all tradable assets (CATs & NFTs) on dexie.
+
+https://docs.spacescan.io/docs/intro
+Spacescan.io is the leading blockchain explorer and analytics platform for the Chia Network.
