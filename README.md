@@ -139,13 +139,79 @@ Relevant environment variables:
 - `MAX_BUY_ALERTS_PER_CHAT`: max token buy alerts per chat. Defaults to 3.
 - `MAX_NFT_BUY_ALERTS_PER_CHAT`: max NFT buy alerts per chat. Defaults to 2.
 
-## Run locally
+## Setup
 
-1. Copy `.env.example` to `.env`
-2. Set `TELEGRAM_BOT_TOKEN`
-3. Optional: adjust `DATABASE_PATH`, `ADDRESS_POLL_INTERVAL_MS`, `SPACESCAN_BACKOFF_MS`, and alert limit settings
-4. `npm.cmd install`
-5. `npm.cmd run dev`
+1. Create a Telegram bot with [@BotFather](https://t.me/BotFather).
+2. Copy the bot token.
+3. Clone this repository:
+
+```text
+git clone https://github.com/ragna999/xch-trackers-bot.git
+cd xch-trackers-bot
+```
+
+4. Install dependencies:
+
+```text
+npm install
+```
+
+5. Create your local environment file:
+
+```text
+copy .env.example .env
+```
+
+On macOS/Linux:
+
+```text
+cp .env.example .env
+```
+
+6. Edit `.env` and set:
+
+```env
+TELEGRAM_BOT_TOKEN=your-bot-token-here
+```
+
+7. Start the bot:
+
+```text
+npm run dev
+```
+
+For production-style local run:
+
+```text
+npm run build
+npm start
+```
+
+## BotFather Commands
+
+To make commands appear in the Telegram `/` menu, open [@BotFather](https://t.me/BotFather), choose your bot, then use `Edit Bot` -> `Edit Commands`.
+
+Paste:
+
+```text
+start - Intro bot
+help - Show commands
+ping - Check bot status
+privacy - Show privacy info
+price - Show market price
+recent - Show recent trades
+trending - Show trending markets
+watch_pair - Show 24h market report
+watch_offer_asset - Show orderbook depth
+alert_pair - Set price move alert
+unalert_pair - Remove price move alert
+alert_buy - Set token buy alert
+unalert_buy - Remove token buy alert
+alert_nft_buy - Set NFT buy alert
+unalert_nft_buy - Remove NFT buy alert
+alerts - List active alerts
+balance - Show wallet balance
+```
 
 Example `.env`:
 
