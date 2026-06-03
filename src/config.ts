@@ -2,6 +2,8 @@ import { z } from "zod";
 
 const envSchema = z.object({
   TELEGRAM_BOT_TOKEN: z.string().min(1),
+  DISCORD_BOT_TOKEN: z.string().optional(),
+  DISCORD_COMMAND_PREFIX: z.string().min(1).default("!"),
   DATABASE_PATH: z.string().default("./data/bot.sqlite"),
   DEXIE_API_BASE: z.string().url().default("https://api.dexie.space"),
   SPACESCAN_API_BASE: z.string().url().default("https://api.spacescan.io"),

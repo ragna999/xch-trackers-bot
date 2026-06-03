@@ -79,11 +79,45 @@ NFT buy alerts are designed for group collection monitoring.
 - Alerts are checked every 1 minute by default through `NFT_ALERT_POLL_INTERVAL_MS`.
 - NFT buy alerts include the NFT preview image when Dexie provides one. If Telegram cannot send the image, the bot falls back to a text alert.
 
+## Discord Alerts
+
+Discord support is optional, disabled by default, and focused on alert delivery. Telegram continues to run as before.
+
+Set these values in `.env`:
+
+```env
+DISCORD_BOT_TOKEN=
+DISCORD_COMMAND_PREFIX=!
+```
+
+Leave `DISCORD_BOT_TOKEN` empty to keep the bot Telegram-only.
+
+The Discord bot requires Message Content Intent because commands use a prefix. Invite it with permissions to view channels, send messages, embed links, and read message history.
+
+Discord commands:
+
+```text
+!ping
+!help
+!status
+!test_alert
+!alert_buy bepe_xch
+!alert_buy bepe_xch 1000 rocket
+!alert_nft_buy chia friends 1
+!alerts
+!unalert_buy bepe_xch
+!unalert_nft_buy chia friends
+```
+
+Alert setup and removal require the Discord `Manage Channel` permission. Alerts are sent to the channel where the command is created.
+
+See `docs/DISCORD.md` for detailed setup notes, command behavior, and current maturity status.
+
 Examples:
 
 ```text
 /alert_buy DBX_XCH
-/alert_buy DBX_XCH 1000 🚀
+/alert_buy DBX_XCH 1000 rocket
 /alert_nft_buy MarmaLadys 1
 /alerts
 /unalert_nft_buy MarmaLadys
@@ -110,7 +144,7 @@ Example:
 /watch_offer_asset DBX
 /recent DBX_XCH
 /alert_pair DBX_XCH
-/alert_buy DBX_XCH 1000 🚀
+/alert_buy DBX_XCH 1000 rocket
 /alerts
 /unalert_buy DBX_XCH
 /unalert_pair DBX_XCH
@@ -186,6 +220,34 @@ For production-style local run:
 npm run build
 npm start
 ```
+
+### Running with PM2 on Windows
+
+PM2 keeps the bot running in the background and restarts it if it crashes.
+
+```text
+npm install -g pm2
+npm run build
+pm2 start dist\index.js --name xch-bot-tracker --cwd .
+pm2 save
+pm2 status
+```
+
+Useful PM2 commands:
+
+```text
+pm2 logs xch-bot-tracker
+pm2 restart xch-bot-tracker
+pm2 stop xch-bot-tracker
+```
+
+To restore the saved PM2 process list after Windows login, create a Task Scheduler task that runs:
+
+```text
+cmd.exe /c scripts\pm2-resurrect.cmd
+```
+
+The task can use an `At log on` trigger for the Windows user that runs the bot.
 
 ## BotFather Commands
 

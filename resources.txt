@@ -15,3 +15,6 @@ An overview of all tradable assets (CATs & NFTs) on dexie.
 
 https://docs.spacescan.io/docs/intro
 Spacescan.io is the leading blockchain explorer and analytics platform for the Chia Network.
+
+https://github.com/Yakuhito/tibet
+tibet is an attempt to recreate Uniswap V1 on the Chia blockchain.

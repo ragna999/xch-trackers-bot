@@ -1,5 +1,6 @@
 import type { Telegraf, Context } from "telegraf";
 import type { AppConfig } from "./config.js";
+import type { DiscordAlertSink } from "./discord.js";
 import { sendNftBuyAlert, sendTxAlert } from "./bot.js";
 import { attachDexieOfferIds, DexieApiError, fetchDexieNftSales, fetchDexiePairSnapshot, fetchDexieTrades } from "./dexie.js";
 import { fetchTokenTransactions, fetchXchTransactions, SpacescanApiError } from "./spacescan.js";
@@ -14,6 +15,7 @@ type Services = {
   db: AppDatabase;
   config: AppConfig;
   bot: Telegraf<Context>;
+  discord?: DiscordAlertSink;
 };
 
 type AddressWatchState = {
@@ -34,6 +36,7 @@ type MarketAlertState = {
 };
 
 type BuyAlertMeta = {
+  platform?: "discord" | "telegram";
   minAmount?: number;
   displayTickerId?: string;
   emoji?: string;
@@ -44,6 +47,7 @@ type BuyAlertState = {
 };
 
 type NftBuyAlertMeta = {
+  platform?: "discord" | "telegram";
   minXch?: number;
   collectionDisplay?: string;
 };
@@ -343,11 +347,30 @@ async function pollBuyAlerts(services: Services): Promise<void> {
         }
 
         const xchUsd = await getCachedXchUsd(fetch, services.config);
-        await sendTxAlert(
-          services.bot,
-          watch.chat_id,
-          formatBuyAlertMessage(watch.target, trade, meta.minAmount, displayTickerId, meta.emoji, xchUsd)
-        );
+        if (meta.platform === "discord") {
+          if (!services.discord) {
+            logger.warn("Discord buy alert skipped; Discord bot is not available", {
+              chat_id: watch.chat_id,
+              target: watch.target,
+              trade_id: trade.id
+            });
+            continue;
+          }
+          await services.discord.sendBuyAlert(watch.chat_id, {
+            tickerId: watch.target,
+            displayTickerId: displayTickerId ?? watch.target,
+            trade,
+            minAmount: meta.minAmount,
+            emoji: meta.emoji,
+            xchUsd
+          });
+        } else {
+          await sendTxAlert(
+            services.bot,
+            watch.chat_id,
+            formatBuyAlertMessage(watch.target, trade, meta.minAmount, displayTickerId, meta.emoji, xchUsd)
+          );
+        }
         logger.info("Buy alert sent", {
           chat_id: watch.chat_id,
           target: watch.target,
@@ -414,12 +437,24 @@ async function pollNftBuyAlerts(services: Services): Promise<void> {
         }
 
         const xchUsd = await getCachedXchUsd(fetch, services.config);
-        await sendNftBuyAlert(
-          services.bot,
-          watch.chat_id,
-          sale,
-          formatNftBuyAlertMessage(sale, xchUsd)
-        );
+        if (meta.platform === "discord") {
+          if (!services.discord) {
+            logger.warn("Discord NFT buy alert skipped; Discord bot is not available", {
+              chat_id: watch.chat_id,
+              target: watch.target,
+              offer_id: sale.offerId
+            });
+            continue;
+          }
+          await services.discord.sendNftBuyAlert(watch.chat_id, sale, xchUsd);
+        } else {
+          await sendNftBuyAlert(
+            services.bot,
+            watch.chat_id,
+            sale,
+            formatNftBuyAlertMessage(sale, xchUsd)
+          );
+        }
         services.db.markSeenEvent(watch.id, eventType, sale.offerId);
         logger.info("NFT buy alert sent", {
           chat_id: watch.chat_id,
